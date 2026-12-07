@@ -2,12 +2,12 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<title>Préstamos Semanales</title>
-<meta name="claude:search" content="App de préstamos semanales en español: registra clientes, genera el cronograma de cuotas con interés, anota abonos, aplica mora y muestra reportes de cobranza. Funciona en el teléfono, guarda los datos en el dispositivo y se puede usar sin internet. Parecida a un cuaderno de cobros digital.">
+<title>Inversiones Valdez</title>
+<meta name="claude:search" content="App de préstamos semanales Inversiones Valdez en español: registra clientes, genera el cronograma de cuotas con interés, anota abonos, aplica mora y muestra reportes de cobranza. Funciona en el teléfono, guarda los datos en el dispositivo y se puede usar sin internet. Parecida a un cuaderno de cobros digital.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Préstamos">
+<meta name="apple-mobile-web-app-title" content="Inversiones Valdez">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#0f766e">
 <link rel="manifest" href="manifest.webmanifest">
@@ -62,7 +62,7 @@ pre{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);borde
 </style>
 </head>
 <body>
-<header><button class="back" id="back" hidden onclick="goBack()">‹ Atrás</button><h1 id="title">Inicio</h1><button class="sm" onclick="openSettings()" aria-label="Ajustes">Ajustes</button></header>
+<header><button class="back" id="back" hidden onclick="goBack()">‹ Atrás</button><h1 id="title">Inversiones Valdez</h1><button class="sm" onclick="openSettings()" aria-label="Ajustes">Ajustes</button></header>
 <main id="main"></main>
 <nav id="nav"></nav>
 <div id="fab"></div>
@@ -137,7 +137,7 @@ function render(){
     if(S.view.type==='client')return m.innerHTML=(h.textContent=client(S.view.id).name,vClient(S.view.id));
     if(S.view.type==='loan'){h.textContent='Préstamo';return m.innerHTML=vLoan(S.view.id)}
   }
-  const T={inicio:['Inicio',vHome],cobros:['Cobros',vCobros],clientes:['Clientes',vClients],prestamos:['Préstamos',vLoans],reportes:['Reporte semanal',vReport]}[S.tab];
+  const T={inicio:['Inversiones Valdez',vHome],cobros:['Cobros',vCobros],clientes:['Clientes',vClients],prestamos:['Préstamos',vLoans],reportes:['Reporte semanal',vReport]}[S.tab];
   h.textContent=T[0];m.innerHTML=T[1]();
   if(S.tab==='clientes')f.innerHTML='<button class="p fab" onclick="clientForm()">+ Cliente</button>';
   if(S.tab==='prestamos')f.innerHTML='<button class="p fab" onclick="loanForm()">+ Préstamo</button>';
@@ -311,11 +311,18 @@ function confirm2(msg,yes){window._yes=yes;modal(`<p>${esc(msg)}</p><div class="
 function waLink(phone,text){let d=String(phone).replace(/\D/g,'');if(d.length<=10&&db.settings.cc)d=db.settings.cc+d;return 'https://wa.me/'+d+'?text='+encodeURIComponent(text)}
 function receipt(lid,pid){
   const l=loanById(lid),p=l.payments.find(x=>x.id===pid),c=client(l.clientId);
-  const upto=l.payments.slice(0,l.payments.indexOf(p)+1).reduce((a,x)=>a+x.amount,0);
+  const idx=l.payments.indexOf(p);
+  const sum=a=>a.reduce((t,x)=>t+x.amount,0);
+  const before=sum(l.payments.slice(0,idx)),upto=before+p.amount;
+  const full=v=>{let cum=0,n=0;for(const i of l.inst){cum+=i.amount+(i.fee||0);if(cum<=v+0.005)n++;else break}return n};
+  const fb=full(before),fa=full(upto),rest=l.weeks-fa;
   const bal=Math.max(0,r2(derive(l).due-upto));
-  const txt=`RECIBO DE PAGO\n--------------------\nCliente: ${c.name}\nFecha: ${fmt(p.date)}\nMonto recibido: ${money(p.amount)}\nMedio: ${p.method}\nPréstamo: ${money(l.principal)} a ${l.weeks} semanas\nSaldo restante: ${money(bal)}\n--------------------\n¡Gracias por su pago!`;
+  let sem;
+  if(fa>fb)sem=fa-fb>1?`Semanas ${fb+1} a ${fa} de ${l.weeks}`:`Semana ${fa} de ${l.weeks}`;
+  else sem=`Abono parcial a la semana ${Math.min(fa+1,l.weeks)} de ${l.weeks}`;
+  const txt=`INVERSIONES VALDEZ\nRECIBO DE PAGO\n--------------------\nCliente: ${c.name}\nFecha: ${fmt(p.date)}\nMonto recibido: ${money(p.amount)}\nMedio: ${p.method}\n${sem}\nSemanas restantes: ${rest}\nPréstamo: ${money(l.principal)} a ${l.weeks} semanas\nSaldo restante: ${money(bal)}\n--------------------\n¡Gracias por su pago!`;
   window._txt=txt;
-  modal(`<h3>Recibo</h3><pre>${esc(txt)}</pre><div class="acts"><button class="p" onclick="copyTxt()">Copiar</button>${c.phone?`<a class="btn" href="${waLink(c.phone,txt)}" target="_blank" rel="noopener">Enviar por WhatsApp</a>`:''}<button onclick="closeModal()">Cerrar</button></div>`);
+  modal(`<h3>Inversiones Valdez</h3><div class="s" style="color:var(--mute)">Recibo de pago</div><pre>${esc(txt)}</pre><div class="acts"><button class="p" onclick="copyTxt()">Copiar</button>${c.phone?`<a class="btn" href="${waLink(c.phone,txt)}" target="_blank" rel="noopener">Enviar por WhatsApp</a>`:''}<button onclick="closeModal()">Cerrar</button></div>`);
 }
 function reminder(lid,n){
   const l=loanById(lid),c=client(l.clientId),r=derive(l).rows[n-1];
@@ -327,7 +334,7 @@ function toast(m){const d=document.createElement('div');d.textContent=m;d.style.
 function reportText(){
   const ws=S.rep,we=addDays(ws,6);let tot=0;const late=[];
   db.loans.forEach(l=>{l.payments.forEach(p=>{if(p.date>=ws&&p.date<=we)tot+=p.amount});derive(l).rows.forEach(r=>{if(r.due>=ws&&r.due<=we&&r.left>0.005&&r.due<today())late.push(`- ${client(l.clientId).name}: ${money(r.left)} (cuota ${r.n}/${l.weeks})`)})});
-  window._txt=`REPORTE SEMANAL ${fmtS(ws)} – ${fmt(we)}\nCobrado: ${money(tot)}\nAtrasadas: ${late.length}\n${late.join('\n')}`;
+  window._txt=`INVERSIONES VALDEZ\nREPORTE SEMANAL ${fmtS(ws)} – ${fmt(we)}\nCobrado: ${money(tot)}\nAtrasadas: ${late.length}\n${late.join('\n')}`;
   modal(`<h3>Resumen</h3><pre>${esc(window._txt)}</pre><div class="acts"><button class="p" onclick="copyTxt()">Copiar</button><button onclick="closeModal()">Cerrar</button></div>`);
 }
 
