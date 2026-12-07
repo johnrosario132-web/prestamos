@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Préstamos Semanales</title>
+<meta name="claude:search" content="App de préstamos semanales en español: registra clientes, genera el cronograma de cuotas con interés, anota abonos, aplica mora y muestra reportes de cobranza. Funciona en el teléfono, guarda los datos en el dispositivo y se puede usar sin internet. Parecida a un cuaderno de cobros digital.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Préstamos">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0f766e">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<style>
+:root{--bg:#f4f5f7;--card:#fff;--ink:#14181f;--mute:#667085;--line:#e4e7ec;--pri:#0f766e;--pri-ink:#fff;--bad:#b42318;--badbg:#fee4e2;--ok:#067647;--okbg:#d1fadf;--warn:#b54708;--warnbg:#fef0c7;--sh:0 1px 2px rgba(16,24,40,.06)}
+@media(prefers-color-scheme:dark){:root{--bg:#0d1117;--card:#171c24;--ink:#eef1f6;--mute:#98a2b3;--line:#262d38;--pri:#2dd4bf;--pri-ink:#042f2a;--bad:#fda29b;--badbg:#4a1a16;--ok:#75e0a7;--okbg:#0f3a25;--warn:#fec84b;--warnbg:#4a350d;--sh:none}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 -apple-system,system-ui,"Segoe UI",Roboto,sans-serif;padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+header{position:sticky;top:0;z-index:5;background:var(--bg);padding:calc(10px + env(safe-area-inset-top)) 16px 10px;display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--line)}
+header h1{font-size:20px;margin:0;flex:1}
+header button.back{background:none;border:0;color:var(--pri);font-size:16px;padding:6px 8px 6px 0}
+main{max-width:720px;margin:0 auto;padding:12px 16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px;box-shadow:var(--sh)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}
+.stat small{color:var(--mute);display:block;font-size:12px}
+.stat b{font-size:19px;display:block;margin-top:2px}
+h2{font-size:15px;margin:18px 0 8px;color:var(--mute);text-transform:uppercase;letter-spacing:.04em}
+.row{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.row .grow{flex:1;min-width:0}
+.row .t{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .s{color:var(--mute);font-size:13px}
+.tap{cursor:pointer}
+.badge{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:99px}
+.b-bad{background:var(--badbg);color:var(--bad)}.b-ok{background:var(--okbg);color:var(--ok)}.b-warn{background:var(--warnbg);color:var(--warn)}.b-n{background:var(--line);color:var(--mute)}
+button,.btn{font:inherit;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:9px 14px;text-decoration:none;display:inline-block;text-align:center}
+button.p,.btn.p{background:var(--pri);color:var(--pri-ink);border-color:var(--pri);font-weight:600}
+button.d{color:var(--bad)}
+button.sm,.btn.sm{padding:6px 10px;font-size:14px}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+input,select,textarea{font:inherit;width:100%;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+label{display:block;font-size:13px;color:var(--mute);margin:10px 0 4px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--card);border-top:1px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;border:0;border-radius:0;background:none;padding:10px 2px 9px;font-size:12px;color:var(--mute)}
+nav button b{display:block;font-size:18px;line-height:1.1}
+nav button.on{color:var(--pri);font-weight:700}
+.fab{position:fixed;right:16px;bottom:calc(88px + env(safe-area-inset-bottom));z-index:6;border-radius:99px;padding:13px 18px;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+.ov{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.5);display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:var(--card);width:100%;max-width:560px;max-height:92vh;overflow:auto;border-radius:18px 18px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom))}
+.sheet h3{margin:0 0 4px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;color:var(--mute);font-weight:600;font-size:12px;padding:4px 4px}
+td{padding:8px 4px;border-top:1px solid var(--line)}
+td.r,th.r{text-align:right}
+pre{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px;font:14px/1.45 ui-monospace,Menlo,monospace}
+.empty{text-align:center;color:var(--mute);padding:28px 10px}
+.prev{background:var(--bg);border:1px dashed var(--line);border-radius:10px;padding:10px;margin-top:12px;font-size:14px}
+</style>
+</head>
+<body>
+<header><button class="back" id="back" hidden onclick="goBack()">‹ Atrás</button><h1 id="title">Inicio</h1><button class="sm" onclick="openSettings()" aria-label="Ajustes">Ajustes</button></header>
+<main id="main"></main>
+<nav id="nav"></nav>
+<div id="fab"></div>
+<div id="modal"></div>
+
+<script>
+/* ===== Datos ===== */
+const KEY='prestamos_semanales_v1';
+function fresh(){return{settings:{cur:'RD$',cc:'1',lateType:'fixed',lateVal:100,grace:1},clients:[],loans:[]}}
+function load(){try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&d.loans)return d}catch(e){}return fresh()}
+let db=load();
+function save(){try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){}}
+const uid=()=>Math.random().toString(36).slice(2,10);
+const r2=n=>Math.round((n+Number.EPSILON)*100)/100;
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money=n=>db.settings.cur+' '+Number(n||0).toLocaleString('es-DO',{minimumFractionDigits:2,maximumFractionDigits:2});
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const today=()=>iso(new Date());
+const pd=s=>new Date(s+'T00:00:00');
+const addDays=(s,n)=>{const d=pd(s);d.setDate(d.getDate()+n);return iso(d)};
+const fmt=s=>pd(s).toLocaleDateString('es-DO',{day:'2-digit',month:'short',year:'numeric'});
+const fmtS=s=>pd(s).toLocaleDateString('es-DO',{day:'2-digit',month:'short'});
+const weekStart=s=>addDays(s,-((pd(s).getDay()+6)%7));
+const client=id=>db.clients.find(c=>c.id===id)||{name:'(eliminado)'};
+const loanById=id=>db.loans.find(l=>l.id===id);
+
+/* ===== Lógica de préstamos ===== */
+function buildLoan(o){
+  const interest=o.mode==='week'?o.principal*o.rate/100*o.weeks:o.principal*o.rate/100;
+  const total=r2(o.principal+interest);
+  const cuota=Math.floor(total/o.weeks*100)/100;
+  const inst=[];
+  for(let n=1;n<=o.weeks;n++){inst.push({n,due:addDays(o.start,7*n),amount:n===o.weeks?r2(total-cuota*(o.weeks-1)):cuota,fee:0})}
+  return{id:uid(),clientId:o.clientId,principal:o.principal,weeks:o.weeks,rate:o.rate,mode:o.mode,start:o.start,interest:r2(interest),total,
+    lateType:o.lateType,lateVal:o.lateVal,inst,payments:[],created:today()};
+}
+function derive(l){
+  let pool=l.payments.reduce((a,p)=>a+p.amount,0);const paid=pool;let due=0;
+  const rows=l.inst.map(i=>{const need=r2(i.amount+(i.fee||0));due+=need;const pay=Math.min(pool,need);pool=r2(pool-pay);return{...i,need,pay,left:r2(need-pay)}});
+  const balance=Math.max(0,r2(due-paid));
+  return{rows,due:r2(due),paid:r2(paid),balance,done:balance<=0.005,extra:Math.max(0,r2(paid-due))};
+}
+function rowStatus(r){
+  if(r.left<=0.005)return['Pagada','b-ok'];
+  const late=r.due<today();
+  if(r.pay>0.005)return[late?'Parcial · atrasada':'Parcial',late?'b-bad':'b-warn'];
+  return late?['Atrasada','b-bad']:['Pendiente','b-n'];
+}
+function applyFees(){
+  let ch=false;const t=today();
+  db.loans.forEach(l=>{const d=derive(l);d.rows.forEach((r,k)=>{const i=l.inst[k];
+    if(!i.fee&&addDays(i.due,db.settings.grace)<t&&r.left>0.005){
+      i.fee=l.lateType==='pct'?r2(i.amount*l.lateVal/100):r2(l.lateVal);ch=true;}})});
+  if(ch)save();
+}
+function loanStats(l){const d=derive(l);const overdue=d.rows.filter(r=>r.left>0.005&&r.due<today());
+  return{...d,overdue,overdueAmt:r2(overdue.reduce((a,r)=>a+r.left,0)),next:d.rows.find(r=>r.left>0.005)}}
+function splitPayment(l,amt){const share=l.total?l.interest/l.total:0;return{int:amt*share,cap:amt*(1-share)}}
+
+/* ===== Navegación ===== */
+let S={tab:'inicio',view:null,q:'',rep:weekStart(today()),cobro:'todos'};
+const TABS=[['inicio','Inicio','⌂'],['cobros','Cobros','✓'],['clientes','Clientes','☺'],['prestamos','Préstamos','$'],['reportes','Reportes','▤']];
+function go(tab){S.tab=tab;S.view=null;render();scrollTo(0,0)}
+function open_(type,id){S.view={type,id};render();scrollTo(0,0)}
+function goBack(){S.view=null;render()}
+function render(){
+  applyFees();
+  $nav();
+  const m=document.getElementById('main'),h=document.getElementById('title'),b=document.getElementById('back'),f=document.getElementById('fab');
+  b.hidden=!S.view;f.innerHTML='';
+  if(S.view){
+    if(S.view.type==='client')return m.innerHTML=(h.textContent=client(S.view.id).name,vClient(S.view.id));
+    if(S.view.type==='loan'){h.textContent='Préstamo';return m.innerHTML=vLoan(S.view.id)}
+  }
+  const T={inicio:['Inicio',vHome],cobros:['Cobros',vCobros],clientes:['Clientes',vClients],prestamos:['Préstamos',vLoans],reportes:['Reporte semanal',vReport]}[S.tab];
+  h.textContent=T[0];m.innerHTML=T[1]();
+  if(S.tab==='clientes')f.innerHTML='<button class="p fab" onclick="clientForm()">+ Cliente</button>';
+  if(S.tab==='prestamos')f.innerHTML='<button class="p fab" onclick="loanForm()">+ Préstamo</button>';
+}
+function $nav(){document.getElementById('nav').innerHTML=TABS.map(t=>`<button class="${S.tab===t[0]?'on':''}" onclick="go('${t[0]}')"><b>${t[2]}</b>${t[1]}</button>`).join('')}
+
+/* ===== Vistas ===== */
+function vHome(){
+  const act=db.loans.map(l=>({l,s:loanStats(l)})).filter(x=>!x.s.done);
+  const porCobrar=r2(act.reduce((a,x)=>a+x.s.balance,0));
+  const atraso=r2(act.reduce((a,x)=>a+x.s.overdueAmt,0));
+  const ws=weekStart(today()),we=addDays(ws,6);
+  const cobrado=r2(db.loans.reduce((a,l)=>a+l.payments.filter(p=>p.date>=ws&&p.date<=we).reduce((b,p)=>b+p.amount,0),0));
+  const calle=r2(act.reduce((a,x)=>{const sp=splitPayment(x.l,x.s.paid);return a+Math.max(0,x.l.principal-sp.cap)},0));
+  const urg=[];act.forEach(x=>x.s.overdue.forEach(r=>urg.push({l:x.l,r})));
+  urg.sort((a,b)=>a.r.due.localeCompare(b.r.due));
+  return `<div class="grid">
+   <div class="stat"><small>Por cobrar</small><b>${money(porCobrar)}</b></div>
+   <div class="stat"><small>En atraso</small><b style="color:var(--bad)">${money(atraso)}</b></div>
+   <div class="stat"><small>Cobrado esta semana</small><b>${money(cobrado)}</b></div>
+   <div class="stat"><small>Capital en la calle</small><b>${money(calle)}</b></div></div>
+   <div class="grid"><div class="stat"><small>Préstamos activos</small><b>${act.length}</b></div><div class="stat"><small>Clientes</small><b>${db.clients.length}</b></div></div>
+   <h2>Cuotas atrasadas</h2>
+   <div class="card">${urg.length?urg.slice(0,8).map(x=>cobroRow(x.l,x.r)).join(''):'<div class="empty">Sin atrasos 🎉</div>'}</div>
+   ${db.clients.length?'':'<div class="card"><b>Empieza aquí</b><div class="s" style="color:var(--mute)">1) Registra un cliente. 2) Crea su préstamo: el sistema genera las cuotas semanales. 3) Anota cada abono en “Cobros”.</div><div class="acts"><button class="p" onclick="go(\'clientes\');clientForm()">Registrar primer cliente</button></div></div>'}`;
+}
+function cobroRow(l,r){
+  const c=client(l.clientId),[st,cl]=rowStatus(r);
+  return `<div class="row"><div class="grow tap" onclick="open_('loan','${l.id}')"><div class="t">${esc(c.name)}</div><div class="s">Cuota ${r.n}/${l.weeks} · vence ${fmtS(r.due)} ${r.fee?'· mora '+money(r.fee):''}</div></div>
+   <div style="text-align:right"><b>${money(r.left)}</b><br><span class="badge ${cl}">${st}</span></div>
+   ${c.phone?`<a class="btn sm" href="${reminder(l.id,r.n)}" target="_blank" rel="noopener" aria-label="Recordar por WhatsApp">WA</a>`:''}
+   <button class="p sm" onclick="payForm('${l.id}',${r.left})">Cobrar</button></div>`;
+}
+function vCobros(){
+  const t=today(),we=addDays(weekStart(t),6);
+  const items=[];db.loans.forEach(l=>derive(l).rows.forEach(r=>{if(r.left>0.005&&r.due<=we)items.push({l,r})}));
+  items.sort((a,b)=>a.r.due.localeCompare(b.r.due));
+  const late=items.filter(x=>x.r.due<t),week=items.filter(x=>x.r.due>=t);
+  const sec=(ti,a)=>a.length?`<h2>${ti} (${a.length} · ${money(a.reduce((s,x)=>s+x.r.left,0))})</h2><div class="card">${a.map(x=>cobroRow(x.l,x.r)).join('')}</div>`:'';
+  return (sec('Atrasadas',late)+sec('Vencen esta semana',week))||'<div class="empty">No hay cobros pendientes esta semana.</div>';
+}
+function vClients(){
+  const q=S.q.toLowerCase();
+  const list=db.clients.filter(c=>!q||(c.name+c.cedula+c.phone).toLowerCase().includes(q)).sort((a,b)=>a.name.localeCompare(b.name));
+  return `<input type="search" placeholder="Buscar cliente…" value="${esc(S.q)}" oninput="S.q=this.value;render();const i=document.querySelector('input[type=search]');i.focus();i.setSelectionRange(99,99)">
+  <div class="card" style="margin-top:12px">${list.length?list.map(c=>{
+    const ls=db.loans.filter(l=>l.clientId===c.id);const bal=ls.reduce((a,l)=>a+derive(l).balance,0);const late=ls.some(l=>loanStats(l).overdue.length);
+    return `<div class="row tap" onclick="open_('client','${c.id}')"><div class="grow"><div class="t">${esc(c.name)}</div><div class="s">${esc(c.cedula||'Sin cédula')} · ${esc(c.phone||'sin teléfono')}</div></div><div style="text-align:right">${bal>0?'<b>'+money(bal)+'</b><br>':''}${late?'<span class="badge b-bad">Atrasado</span>':bal>0?'<span class="badge b-ok">Al día</span>':''}</div></div>`}).join(''):'<div class="empty">Aún no hay clientes.</div>'}</div>`;
+}
+function vClient(id){
+  const c=db.clients.find(x=>x.id===id);if(!c){S.view=null;return ''}
+  const ls=db.loans.filter(l=>l.clientId===id);
+  return `<div class="card"><div class="t" style="font-weight:700;font-size:18px">${esc(c.name)}</div>
+   <div class="s" style="color:var(--mute)">Cédula: ${esc(c.cedula||'—')}<br>Teléfono: ${esc(c.phone||'—')}<br>Dirección: ${esc(c.address||'—')}${c.notes?'<br>Notas: '+esc(c.notes):''}</div>
+   <div class="acts"><button class="sm" onclick="clientForm('${id}')">Editar</button><button class="p sm" onclick="loanForm('${id}')">+ Nuevo préstamo</button>${c.phone?`<a class="btn sm" href="${waLink(c.phone,'Hola '+c.name+',')}" target="_blank" rel="noopener">WhatsApp</a>`:''}</div></div>
+   <h2>Préstamos</h2><div class="card">${ls.length?ls.map(loanRow).join(''):'<div class="empty">Sin préstamos.</div>'}</div>`;
+}
+function loanRow(l){
+  const s=loanStats(l);const c=client(l.clientId);
+  return `<div class="row tap" onclick="open_('loan','${l.id}')"><div class="grow"><div class="t">${esc(c.name)} · ${money(l.principal)}</div><div class="s">${l.weeks} semanas · inicio ${fmtS(l.start)} · saldo ${money(s.balance)}</div></div>
+   <span class="badge ${s.done?'b-ok':s.overdue.length?'b-bad':'b-n'}">${s.done?'Pagado':s.overdue.length?'Atrasado':'Activo'}</span></div>`;
+}
+function vLoans(){
+  const a=db.loans.filter(l=>!derive(l).done),d=db.loans.filter(l=>derive(l).done);
+  const blk=(t,x)=>x.length?`<h2>${t}</h2><div class="card">${x.slice().reverse().map(loanRow).join('')}</div>`:'';
+  return (blk('Activos',a)+blk('Pagados',d))||'<div class="empty">Aún no hay préstamos.</div>';
+}
+function vLoan(id){
+  const l=loanById(id);if(!l){S.view=null;return ''}
+  const s=loanStats(l),c=client(l.clientId);
+  return `<div class="card"><div class="t" style="font-weight:700;font-size:18px">${esc(c.name)}</div>
+   <div class="grid" style="margin:10px 0 0"><div class="stat"><small>Prestado</small><b>${money(l.principal)}</b></div><div class="stat"><small>Total a pagar</small><b>${money(l.total)}</b></div>
+   <div class="stat"><small>Pagado</small><b>${money(s.paid)}</b></div><div class="stat"><small>Saldo pendiente</small><b style="color:${s.done?'var(--ok)':'inherit'}">${money(s.balance)}</b></div></div>
+   <div class="s" style="color:var(--mute);margin-top:8px">${l.weeks} cuotas de ~${money(l.inst[0].amount)} · interés ${l.rate}% ${l.mode==='week'?'semanal':'total'} · mora ${l.lateType==='pct'?l.lateVal+'%':money(l.lateVal)} por cuota</div>
+   ${s.done?'<div class="badge b-ok" style="margin-top:8px">Préstamo pagado completo</div>':`<div class="acts"><button class="p" onclick="payForm('${id}',${s.next?s.next.left:0})">Registrar pago</button><button onclick="payForm('${id}',${s.balance})">Cancelar total</button></div>`}</div>
+   <h2>Cronograma</h2><div class="card"><table><tr><th>#</th><th>Vence</th><th class="r">Cuota</th><th class="r">Falta</th><th></th></tr>
+   ${s.rows.map(r=>{const[st,cl]=rowStatus(r);return `<tr><td>${r.n}</td><td>${fmtS(r.due)}</td><td class="r">${money(r.amount)}${r.fee?'<br><small style="color:var(--bad)">+mora '+money(r.fee)+'</small>':''}</td><td class="r">${money(r.left)}</td><td class="r"><span class="badge ${cl}">${st}</span></td></tr>`}).join('')}</table></div>
+   <h2>Pagos</h2><div class="card">${l.payments.length?l.payments.slice().reverse().map(p=>`<div class="row"><div class="grow"><div class="t">${money(p.amount)}</div><div class="s">${fmt(p.date)} · ${esc(p.method)}${p.note?' · '+esc(p.note):''}</div></div><button class="sm" onclick="receipt('${id}','${p.id}')">Recibo</button><button class="sm d" onclick="delPay('${id}','${p.id}')">✕</button></div>`).join(''):'<div class="empty">Sin pagos todavía.</div>'}</div>
+   <div class="acts"><button onclick="loanForm('${l.clientId}')">Nuevo préstamo al cliente</button><button class="d" onclick="delLoan('${id}')">Eliminar préstamo</button></div>`;
+}
+function vReport(){
+  const ws=S.rep,we=addDays(ws,6);
+  const rows=[];db.loans.forEach(l=>{const d=derive(l);d.rows.forEach(r=>{if(r.due>=ws&&r.due<=we)rows.push({l,r})})});
+  let cap=0,int=0,tot=0,fees=0;
+  db.loans.forEach(l=>l.payments.forEach(p=>{if(p.date>=ws&&p.date<=we){const sp=splitPayment(l,p.amount);cap+=sp.cap;int+=sp.int;tot+=p.amount}}));
+  rows.forEach(x=>fees+=x.r.fee||0);
+  const t=today();
+  const paid=rows.filter(x=>x.r.left<=0.005),late=rows.filter(x=>x.r.left>0.005&&x.r.due<t),pend=rows.filter(x=>x.r.left>0.005&&x.r.due>=t);
+  const list=(ti,a,cl)=>`<h2>${ti} (${a.length})</h2><div class="card">${a.length?a.map(x=>`<div class="row tap" onclick="open_('loan','${x.l.id}')"><div class="grow"><div class="t">${esc(client(x.l.clientId).name)}</div><div class="s">Cuota ${x.r.n}/${x.l.weeks} · ${fmtS(x.r.due)}</div></div><div style="text-align:right"><b>${money(x.r.left>0.005?x.r.left:x.r.need)}</b></div></div>`).join(''):'<div class="empty">—</div>'}</div>`;
+  return `<div class="card" style="display:flex;align-items:center;gap:8px"><button class="sm" onclick="S.rep=addDays(S.rep,-7);render()">‹</button><div class="grow" style="flex:1;text-align:center"><b>${fmtS(ws)} – ${fmt(we)}</b></div><button class="sm" onclick="S.rep=addDays(S.rep,7);render()">›</button></div>
+  <div class="grid"><div class="stat"><small>Cobrado en la semana</small><b>${money(tot)}</b></div><div class="stat"><small>Cuotas de la semana</small><b>${rows.length}</b></div>
+  <div class="stat"><small>Capital recuperado*</small><b>${money(cap)}</b></div><div class="stat"><small>Interés ganado*</small><b>${money(int)}</b></div></div>
+  <div class="s" style="color:var(--mute);font-size:12px;margin:-4px 0 6px">*Cada pago se reparte entre capital e interés en proporción al total del préstamo.${fees?' Mora generada: '+money(fees)+'.':''}</div>
+  ${list('Pagadas',paid)}${list('Atrasadas',late)}${list('Pendientes',pend)}
+  <div class="acts"><button onclick="reportText()">Copiar / compartir resumen</button></div>`;
+}
+
+/* ===== Formularios ===== */
+function modal(html){document.getElementById('modal').innerHTML=`<div class="ov" onclick="if(event.target===this)closeModal()"><div class="sheet">${html}</div></div>`}
+function closeModal(){document.getElementById('modal').innerHTML=''}
+const val=id=>document.getElementById(id).value;
+function clientForm(id){
+  const c=db.clients.find(x=>x.id===id)||{};
+  modal(`<h3>${id?'Editar':'Nuevo'} cliente</h3>
+  <label>Nombre completo</label><input id="f_name" value="${esc(c.name)}">
+  <label>Cédula / documento</label><input id="f_ced" value="${esc(c.cedula)}">
+  <label>Teléfono (WhatsApp)</label><input id="f_tel" type="tel" value="${esc(c.phone)}">
+  <label>Dirección</label><input id="f_dir" value="${esc(c.address)}">
+  <label>Notas</label><textarea id="f_not" rows="2">${esc(c.notes)}</textarea>
+  <div class="acts"><button class="p" onclick="saveClient('${id||''}')">Guardar</button><button onclick="closeModal()">Cancelar</button>${id?`<button class="d" onclick="delClient('${id}')">Eliminar</button>`:''}</div>`);
+}
+function saveClient(id){
+  const name=val('f_name').trim();if(!name)return alert2('Escribe el nombre del cliente.');
+  const o={name,cedula:val('f_ced').trim(),phone:val('f_tel').trim(),address:val('f_dir').trim(),notes:val('f_not').trim()};
+  if(id)Object.assign(db.clients.find(c=>c.id===id),o);else db.clients.push({id:uid(),...o});
+  save();closeModal();render();
+}
+function delClient(id){
+  if(db.loans.some(l=>l.clientId===id))return alert2('Este cliente tiene préstamos. Elimínalos primero.');
+  confirm2('¿Eliminar este cliente?',()=>{db.clients=db.clients.filter(c=>c.id!==id);save();S.view=null;closeModal();render()});
+}
+function loanForm(cid){
+  if(!db.clients.length)return alert2('Primero registra un cliente.',()=>{go('clientes');clientForm()});
+  const s=db.settings;
+  modal(`<h3>Nuevo préstamo</h3>
+  <label>Cliente</label><select id="l_cli">${db.clients.map(c=>`<option value="${c.id}" ${c.id===cid?'selected':''}>${esc(c.name)}</option>`).join('')}</select>
+  <div class="two"><div><label>Monto prestado</label><input id="l_amt" type="number" inputmode="decimal" min="0" oninput="prevLoan()"></div>
+  <div><label>Semanas (cuotas)</label><input id="l_wk" type="number" inputmode="numeric" min="1" value="10" oninput="prevLoan()"></div></div>
+  <div class="two"><div><label>Interés %</label><input id="l_rate" type="number" inputmode="decimal" min="0" value="10" oninput="prevLoan()"></div>
+  <div><label>El interés es…</label><select id="l_mode" onchange="prevLoan()"><option value="total">% sobre el total (una vez)</option><option value="week">% por cada semana</option></select></div></div>
+  <label>Fecha de entrega (primera cuota 7 días después)</label><input id="l_start" type="date" value="${today()}" oninput="prevLoan()">
+  <div class="two"><div><label>Mora por cuota atrasada</label><input id="l_lv" type="number" inputmode="decimal" min="0" value="${s.lateVal}"></div>
+  <div><label>Tipo de mora</label><select id="l_lt"><option value="fixed" ${s.lateType==='fixed'?'selected':''}>Monto fijo</option><option value="pct" ${s.lateType==='pct'?'selected':''}>% de la cuota</option></select></div></div>
+  <div class="prev" id="l_prev">Completa monto y semanas para ver el cálculo.</div>
+  <div class="acts"><button class="p" onclick="saveLoan()">Crear préstamo</button><button onclick="closeModal()">Cancelar</button></div>`);
+}
+function loanInput(){return{clientId:val('l_cli'),principal:+val('l_amt'),weeks:Math.round(+val('l_wk')),rate:+val('l_rate'),mode:val('l_mode'),start:val('l_start'),lateType:val('l_lt'),lateVal:+val('l_lv')||0}}
+function prevLoan(){
+  const o=loanInput(),p=document.getElementById('l_prev');
+  if(!(o.principal>0&&o.weeks>=1&&o.start))return p.textContent='Completa monto y semanas para ver el cálculo.';
+  const l=buildLoan(o);
+  p.innerHTML=`Interés: <b>${money(l.interest)}</b><br>Total a pagar: <b>${money(l.total)}</b><br>Cuota semanal: <b>${money(l.inst[0].amount)}</b><br>Primera cuota: ${fmt(l.inst[0].due)} · Última: ${fmt(l.inst[l.weeks-1].due)}`;
+}
+function saveLoan(){
+  const o=loanInput();
+  if(!(o.principal>0&&o.weeks>=1&&o.start&&o.rate>=0))return alert2('Revisa monto, semanas, interés y fecha.');
+  const l=buildLoan(o);db.loans.push(l);save();closeModal();S.tab='prestamos';open_('loan',l.id);
+}
+function payForm(id,amt){
+  modal(`<h3>Registrar pago</h3><div class="s" style="color:var(--mute)">${esc(client(loanById(id).clientId).name)}</div>
+  <label>Monto recibido</label><input id="p_amt" type="number" inputmode="decimal" value="${amt||''}">
+  <div class="two"><div><label>Fecha</label><input id="p_date" type="date" value="${today()}"></div>
+  <div><label>Medio</label><select id="p_m"><option>Efectivo</option><option>Transferencia</option><option>Otro</option></select></div></div>
+  <label>Nota (opcional)</label><input id="p_note">
+  <div class="acts"><button class="p" onclick="savePay('${id}')">Guardar pago</button><button onclick="closeModal()">Cancelar</button></div>`);
+}
+function savePay(id){
+  const a=r2(+val('p_amt'));if(!(a>0))return alert2('Escribe un monto válido.');
+  const l=loanById(id);applyFees();
+  const bal=derive(l).balance;
+  const p={id:uid(),amount:a,date:val('p_date')||today(),method:val('p_m'),note:val('p_note').trim()};
+  const done=()=>{l.payments.push(p);save();closeModal();render();receipt(id,p.id)};
+  if(a>bal+0.005)confirm2(`El monto (${money(a)}) es mayor al saldo (${money(bal)}). ¿Registrar igual?`,done);else done();
+}
+function delPay(lid,pid){confirm2('¿Eliminar este pago?',()=>{const l=loanById(lid);l.payments=l.payments.filter(p=>p.id!==pid);save();closeModal();render()})}
+function delLoan(id){confirm2('¿Eliminar este préstamo y todos sus pagos? No se puede deshacer.',()=>{db.loans=db.loans.filter(l=>l.id!==id);save();closeModal();S.view=null;render()})}
+function alert2(msg,cb){modal(`<p>${esc(msg)}</p><div class="acts"><button class="p" onclick="closeModal();${cb?'window._cb()':''}">Entendido</button></div>`);window._cb=cb}
+function confirm2(msg,yes){window._yes=yes;modal(`<p>${esc(msg)}</p><div class="acts"><button class="p" onclick="window._yes()">Sí, continuar</button><button onclick="closeModal()">Cancelar</button></div>`)}
+
+/* ===== Recibos, mensajes, reportes ===== */
+function waLink(phone,text){let d=String(phone).replace(/\D/g,'');if(d.length<=10&&db.settings.cc)d=db.settings.cc+d;return 'https://wa.me/'+d+'?text='+encodeURIComponent(text)}
+function receipt(lid,pid){
+  const l=loanById(lid),p=l.payments.find(x=>x.id===pid),c=client(l.clientId);
+  const upto=l.payments.slice(0,l.payments.indexOf(p)+1).reduce((a,x)=>a+x.amount,0);
+  const bal=Math.max(0,r2(derive(l).due-upto));
+  const txt=`RECIBO DE PAGO\n--------------------\nCliente: ${c.name}\nFecha: ${fmt(p.date)}\nMonto recibido: ${money(p.amount)}\nMedio: ${p.method}\nPréstamo: ${money(l.principal)} a ${l.weeks} semanas\nSaldo restante: ${money(bal)}\n--------------------\n¡Gracias por su pago!`;
+  window._txt=txt;
+  modal(`<h3>Recibo</h3><pre>${esc(txt)}</pre><div class="acts"><button class="p" onclick="copyTxt()">Copiar</button>${c.phone?`<a class="btn" href="${waLink(c.phone,txt)}" target="_blank" rel="noopener">Enviar por WhatsApp</a>`:''}<button onclick="closeModal()">Cerrar</button></div>`);
+}
+function reminder(lid,n){
+  const l=loanById(lid),c=client(l.clientId),r=derive(l).rows[n-1];
+  return waLink(c.phone,`Hola ${c.name}, le recordamos que su cuota ${r.n}/${l.weeks} de ${money(r.left)} vence el ${fmt(r.due)}. Gracias.`);
+}
+function copyTxt(){const t=window._txt;try{navigator.clipboard.writeText(t).then(()=>toast('Copiado'),()=>fallbackCopy(t))}catch(e){fallbackCopy(t)}}
+function fallbackCopy(t){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy');toast('Copiado')}catch(e){}a.remove()}
+function toast(m){const d=document.createElement('div');d.textContent=m;d.style.cssText='position:fixed;left:50%;bottom:110px;transform:translateX(-50%);background:#111;color:#fff;padding:8px 16px;border-radius:99px;z-index:50';document.body.appendChild(d);setTimeout(()=>d.remove(),1400)}
+function reportText(){
+  const ws=S.rep,we=addDays(ws,6);let tot=0;const late=[];
+  db.loans.forEach(l=>{l.payments.forEach(p=>{if(p.date>=ws&&p.date<=we)tot+=p.amount});derive(l).rows.forEach(r=>{if(r.due>=ws&&r.due<=we&&r.left>0.005&&r.due<today())late.push(`- ${client(l.clientId).name}: ${money(r.left)} (cuota ${r.n}/${l.weeks})`)})});
+  window._txt=`REPORTE SEMANAL ${fmtS(ws)} – ${fmt(we)}\nCobrado: ${money(tot)}\nAtrasadas: ${late.length}\n${late.join('\n')}`;
+  modal(`<h3>Resumen</h3><pre>${esc(window._txt)}</pre><div class="acts"><button class="p" onclick="copyTxt()">Copiar</button><button onclick="closeModal()">Cerrar</button></div>`);
+}
+
+/* ===== Ajustes y respaldo ===== */
+function openSettings(){
+  const s=db.settings;
+  modal(`<h3>Ajustes</h3>
+  <div class="two"><div><label>Símbolo de moneda</label><input id="s_cur" value="${esc(s.cur)}"></div><div><label>Código de país WhatsApp</label><input id="s_cc" value="${esc(s.cc)}" inputmode="numeric"></div></div>
+  <div class="two"><div><label>Mora por defecto</label><input id="s_lv" type="number" value="${s.lateVal}"></div><div><label>Tipo</label><select id="s_lt"><option value="fixed" ${s.lateType==='fixed'?'selected':''}>Monto fijo</option><option value="pct" ${s.lateType==='pct'?'selected':''}>% de la cuota</option></select></div></div>
+  <label>Días de gracia antes de aplicar mora</label><input id="s_gr" type="number" min="0" value="${s.grace}">
+  <div class="acts"><button class="p" onclick="saveSettings()">Guardar</button></div>
+  <h2>Respaldo de datos</h2>
+  <div class="s" style="color:var(--mute);font-size:13px">Los datos viven solo en este teléfono. Haz un respaldo seguido (cópialo y envíatelo por WhatsApp o correo).</div>
+  <div class="acts"><button onclick="backup()">Copiar / descargar respaldo</button><button onclick="restoreForm()">Restaurar</button></div>`);
+}
+function saveSettings(){const s=db.settings;s.cur=val('s_cur')||'$';s.cc=val('s_cc').replace(/\D/g,'');s.lateVal=+val('s_lv')||0;s.lateType=val('s_lt');s.grace=Math.max(0,Math.round(+val('s_gr')||0));save();closeModal();render()}
+function backup(){
+  window._txt=JSON.stringify(db);
+  modal(`<h3>Respaldo</h3><textarea rows="6" readonly onclick="this.select()">${esc(window._txt)}</textarea><div class="acts"><button class="p" onclick="copyTxt()">Copiar</button><button onclick="dl()">Descargar archivo</button><button onclick="closeModal()">Cerrar</button></div>`);
+}
+function dl(){try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([window._txt],{type:'application/json'}));a.download='respaldo-prestamos-'+today()+'.json';document.body.appendChild(a);a.click();a.remove()}catch(e){toast('Usa Copiar')}}
+function restoreForm(){
+  modal(`<h3>Restaurar respaldo</h3><div class="s" style="color:var(--mute)">Reemplaza TODOS los datos actuales.</div><label>Pega el respaldo aquí</label><textarea id="r_txt" rows="5"></textarea><label>…o elige el archivo</label><input type="file" accept=".json,application/json" onchange="const f=this.files[0];if(f)f.text().then(t=>document.getElementById('r_txt').value=t)">
+  <div class="acts"><button class="p" onclick="doRestore()">Restaurar</button><button onclick="closeModal()">Cancelar</button></div>`);
+}
+function doRestore(){try{const d=JSON.parse(val('r_txt'));if(!d.loans||!d.clients||!d.settings)throw 0;db=d;save();closeModal();S.view=null;render();toast('Datos restaurados')}catch(e){alert2('El respaldo no es válido.')}}
+
+/* ===== Inicio ===== */
+render();
+try{if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
+</script>
+</body>
+</html>
